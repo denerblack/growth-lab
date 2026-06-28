@@ -1,0 +1,8 @@
+<%# Edição INLINE: este frame tem o mesmo id do card em _experiment.html.erb.
+    Quando o usuário clica "Editar" na lista, o Turbo busca esta página e substitui
+    apenas este frame pelo formulário — sem reload da página inteira. %>
+<%= turbo_frame_tag "experiment_#{@experiment.id}" do %>
+  <div class="bg-white border border-indigo-300 ring-2 ring-indigo-100 rounded-xl p-4">
+    <%= render "form", experiment: @experiment %>
+  </div>
+<% end %>

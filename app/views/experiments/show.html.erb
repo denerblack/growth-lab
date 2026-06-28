@@ -1,0 +1,131 @@
+<% content_for :title, @experiment.name %>
+
+<%# TURBO STREAM (tempo real): assina o canal do experimento. Quando um Event é
+    criado, o model faz broadcast_replace_to e o painel #experiment_stats se
+    atualiza sozinho via WebSocket — sem reload, sem polling, sem JS escrito. %>
+<%= turbo_stream_from @experiment %>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+  <!-- Coluna Principal: Área de Teste & Métricas (2 colunas) -->
+  <div class="lg:col-span-2 space-y-8">
+    <div class="flex items-start justify-between">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <h1 class="text-3xl font-extrabold tracking-tight text-slate-900"><%= @experiment.name %></h1>
+          <%= render "experiments/status_badge", status: @experiment.status %>
+        </div>
+        <p class="text-slate-600 text-base mt-2 font-medium"><%= @experiment.hypothesis %></p>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-semibold mt-3">
+          <span>🎯 Métrica primária:</span>
+          <span class="font-mono"><%= @experiment.primary_metric %></span>
+        </div>
+      </div>
+      <%= link_to "← Voltar", experiments_path, class: "text-sm font-medium text-slate-500 hover:text-indigo-600 transition" %>
+    </div>
+
+    <!-- Controles Operacionais -->
+    <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm flex flex-wrap items-center gap-2.5">
+      <% unless @experiment.running? %>
+        <%= button_to "▶ Iniciar", start_experiment_path(@experiment), method: :patch,
+              class: "px-4 py-2 bg-emerald-600 text-white text-sm font-semibold rounded-xl hover:bg-emerald-700 shadow-sm shadow-emerald-600/20 transition cursor-pointer" %>
+      <% end %>
+      <% if @experiment.running? %>
+        <%= button_to "■ Parar (kill switch)", stop_experiment_path(@experiment), method: :patch,
+              class: "px-4 py-2 bg-rose-600 text-white text-sm font-semibold rounded-xl hover:bg-rose-700 shadow-sm shadow-rose-600/20 transition cursor-pointer" %>
+      <% end %>
+      <%= button_to "🎲 Simular 200 visitantes", simulate_experiment_path(@experiment), method: :post,
+            class: "px-4 py-2 bg-slate-900 text-white text-sm font-semibold rounded-xl hover:bg-indigo-950 shadow-sm transition cursor-pointer" %>
+      <%= link_to "🔗 Abrir landing", experiment_landing_path(@experiment), target: "_blank",
+            class: "px-4 py-2 border border-slate-200 bg-slate-50 text-slate-700 text-sm font-semibold rounded-xl hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 transition" %>
+
+      <div data-controller="clipboard"
+           data-clipboard-text-value="<%= request.base_url + experiment_landing_path(@experiment) %>" class="ml-auto">
+        <button data-clipboard-target="button" data-action="click->clipboard#copy"
+                class="px-3.5 py-2 border border-slate-200 bg-white text-slate-600 text-sm font-medium rounded-xl hover:bg-slate-50 transition cursor-pointer">
+          📋 Copiar link
+        </button>
+      </div>
+    </div>
+
+    <!-- Avaliação Estatística -->
+    <div>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold tracking-tight text-slate-800">Avaliação estatística</h2>
+        <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 font-medium">ExperimentStats.rb (Pure Ruby)</span>
+      </div>
+      <%= render "experiments/stats", experiment: @experiment, stats: @stats %>
+    </div>
+
+    <!-- Componente Vue -->
+    <div>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold tracking-tight text-slate-800">Visualização Interativa</h2>
+        <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-600 font-semibold">⚡ Vue.js Island Reativa</span>
+      </div>
+      <div id="results-chart"
+           class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm"
+           data-stats="<%= @stats.to_json %>"></div>
+    </div>
+  </div>
+
+  <!-- Coluna Lateral Direita: Guia de Estudo Hubstaff (Sticky Sidebar) -->
+  <aside class="space-y-6 lg:sticky lg:top-6">
+    <div class="bg-gradient-to-b from-slate-900 to-indigo-950 text-slate-200 p-6 rounded-3xl shadow-xl border border-indigo-500/20 relative overflow-hidden">
+      <!-- Efeito de brilho estético de fundo -->
+      <div class="absolute -right-10 -top-10 w-40 h-40 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="flex items-center gap-2 text-indigo-400 font-bold text-xs uppercase tracking-widest border-b border-indigo-500/20 pb-4 mb-5">
+        <span>🧠 Mindset Growth & Anatomia</span>
+      </div>
+
+      <div class="space-y-5 text-sm leading-relaxed">
+        <section>
+          <h3 class="text-white font-semibold text-base mb-1.5 flex items-center gap-2">
+            <span>1️⃣ Moldura de Hipótese</span>
+          </h3>
+          <p class="text-slate-300 text-xs leading-normal">
+            Nunca olhe métricas soltas. Toda análise Growth começa validando a hipótese e se a métrica norte (<code class="text-indigo-300 font-mono"><%= @experiment.primary_metric %></code>) se moveu na direção esperada.
+          </p>
+        </section>
+
+        <section class="pt-4 border-t border-indigo-500/10">
+          <h3 class="text-white font-semibold text-base mb-1.5 flex items-center gap-2">
+            <span>2️⃣ Barra Operacional</span>
+          </h3>
+          <ul class="space-y-1.5 text-xs text-slate-300">
+            <li>• <strong class="text-rose-400">Kill Switch</strong>: Desliga a variante na hora se métricas de guardrail degradarem.</li>
+            <li>• <strong class="text-emerald-400">Turbo Streams</strong>: Simular tráfego aciona <code class="text-indigo-300 font-mono">broadcast_replace_to</code> via WebSockets. Zero F5!</li>
+          </ul>
+        </section>
+
+        <section class="pt-4 border-t border-indigo-500/10">
+          <h3 class="text-white font-semibold text-base mb-1.5 flex items-center gap-2">
+            <span>3️⃣ Rigor Estatístico ⭐</span>
+          </h3>
+          <p class="text-slate-300 text-xs mb-2.5 leading-normal">
+            Cálculos feitos em Ruby puro para você explicar cada casa decimal na entrevista:
+          </p>
+          <div class="bg-slate-950/70 rounded-xl p-3.5 border border-indigo-500/20 space-y-2 text-xs font-mono text-indigo-200">
+            <div><span class="text-slate-400">Taxa:</span> Conversões / Exposições</div>
+            <div><span class="text-slate-400">Lift:</span> (Rate_B - Rate_A) / Rate_A</div>
+            <div><span class="text-slate-400">IC 95%:</span> Se cruza 0 = Inconclusivo!</div>
+          </div>
+        </section>
+
+        <section class="pt-4 border-t border-indigo-500/10">
+          <h3 class="text-white font-semibold text-base mb-1.5 flex items-center gap-2">
+            <span>4️⃣ Vue.js Island</span>
+          </h3>
+          <p class="text-slate-300 text-xs leading-normal">
+            Arquitetura moderna: 90% Rails + Hotwire servido em HTML, e Vue montado de forma isolada via <code class="text-indigo-300 font-mono">turbo:load</code> apenas onde a reatividade visual justifica.
+          </p>
+        </section>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-indigo-500/20 flex items-center justify-between text-xs font-medium text-indigo-400/80">
+        <span>Hubstaff Prep Script</span>
+        <span>A/B Testing Veredict</span>
+      </div>
+    </div>
+  </aside>
+</div>

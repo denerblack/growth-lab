@@ -1,0 +1,28 @@
+<%= form_with model: experiment, class: "space-y-4" do |f| %>
+  <% if experiment.errors.any? %>
+    <div class="rounded-lg bg-red-50 border border-red-200 text-red-700 px-4 py-2 text-sm">
+      <%= experiment.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :name, "Nome", class: "block text-sm font-medium mb-1" %>
+    <%= f.text_field :name, class: "w-full rounded-lg border-gray-300 border px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" %>
+  </div>
+
+  <div>
+    <%= f.label :hypothesis, "Hipótese", class: "block text-sm font-medium mb-1" %>
+    <%= f.text_area :hypothesis, rows: 3, placeholder: "Se mudarmos X, então a métrica Y aumenta porque...",
+          class: "w-full rounded-lg border-gray-300 border px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" %>
+  </div>
+
+  <div>
+    <%= f.label :primary_metric, "Métrica primária", class: "block text-sm font-medium mb-1" %>
+    <%= f.text_field :primary_metric, class: "w-full rounded-lg border-gray-300 border px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none" %>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <%= f.submit "Salvar", class: "px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 cursor-pointer" %>
+    <%= link_to "Cancelar", experiments_path, class: "text-sm text-gray-500" %>
+  </div>
+<% end %>

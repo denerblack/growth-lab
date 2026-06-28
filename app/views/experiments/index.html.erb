@@ -1,0 +1,18 @@
+<% content_for :title, "Experimentos" %>
+
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold tracking-tight">Experimentos</h1>
+  <%= link_to "Novo experimento", new_experiment_path,
+        class: "inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg shadow-sm hover:bg-indigo-700 transition" %>
+</div>
+
+<% if @experiments.any? %>
+  <div class="grid gap-3">
+    <%# Cada card é um Turbo Frame independente → dá pra editar inline sem recarregar a lista %>
+    <%= render @experiments %>
+  </div>
+<% else %>
+  <div class="text-center py-16 text-gray-400 border border-dashed border-gray-300 rounded-xl">
+    Nenhum experimento ainda. Crie o primeiro pra começar a testar hipóteses.
+  </div>
+<% end %>

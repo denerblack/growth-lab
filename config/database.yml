@@ -1,0 +1,38 @@
+# PostgreSQL — mesma stack da vaga Hubstaff.
+# Banco dedicado via docker-compose: `docker compose up -d` sobe o postgres:15 em
+# localhost:5433. O Rails roda no host e conecta aqui por padrão.
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  host: <%= ENV.fetch("PGHOST", "localhost") %>
+  port: <%= ENV.fetch("PGPORT", 5433) %>
+  username: <%= ENV.fetch("PGUSER", "postgres") %>
+  password: <%= ENV.fetch("PGPASSWORD", "password") %>
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+development:
+  <<: *default
+  database: growth_lab_development
+
+test:
+  <<: *default
+  database: growth_lab_test
+
+production:
+  primary:
+    <<: *default
+    database: growth_lab_production
+    username: growth_lab
+    password: <%= ENV["GROWTH_LAB_DATABASE_PASSWORD"] %>
+  cache:
+    <<: *default
+    database: growth_lab_production_cache
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *default
+    database: growth_lab_production_queue
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *default
+    database: growth_lab_production_cable
+    migrations_paths: db/cable_migrate
